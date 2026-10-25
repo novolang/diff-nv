@@ -251,7 +251,7 @@ fn test_side_by_side_rows_cut_and_wrap() [io]
 
     test.case("a line too wide for its column is cut and ends with an ellipsis")
     var buf: [u8] = []
-    diffrender.side_by_side_into(buf, input, s, diffrender.column_options(8, one))
+    diffrender.side_by_side_into(var buf, input, s, diffrender.column_options(8, one))
     let text = bytes.byte_list_to_str(buf)
     test.assert(str.index(text, "same       same\n") != None)
     test.assert(str.index(text, "old lin… | new\n") != None)
@@ -260,34 +260,34 @@ fn test_side_by_side_rows_cut_and_wrap() [io]
     test.case("wrapped, the long line continues on the next row with a blank gutter")
     let wo = DiffColumnOptions { context: 3, width: 8, gutter: " | ", cluster_width: one, wrap: true }
     var wbuf: [u8] = []
-    diffrender.side_by_side_into(wbuf, input, s, wo)
+    diffrender.side_by_side_into(var wbuf, input, s, wo)
     let wrapped = bytes.byte_list_to_str(wbuf)
     test.assert(str.index(wrapped, "old line | new\n") != None)
     test.assert(str.index(wrapped, " that is\n") != None)
 
     test.case("the width function decides the cells, so wide clusters fill a column sooner")
     var nbuf: [u8] = []
-    diffrender.side_by_side_into(nbuf, input, s, diffrender.column_options(8, two))
+    diffrender.side_by_side_into(var nbuf, input, s, diffrender.column_options(8, two))
     test.assert(str.index(bytes.byte_list_to_str(nbuf), "old… | new\n") != None)
 
     test.case("a deletion takes the left column alone")
     let del = diffunit.tokenize("a\nb\n", "b\n", DiffLines)
     var dbuf: [u8] = []
-    diffrender.side_by_side_into(dbuf, del, diffscript.diff(del, diffscript.minimal_options()),
+    diffrender.side_by_side_into(var dbuf, del, diffscript.diff(del, diffscript.minimal_options()),
                                  diffrender.column_options(4, one))
     test.assert(str.index(bytes.byte_list_to_str(dbuf), "a    <\nb      b\n") != None)
 
     test.case("an insertion takes the right column alone, and a carriage return is dropped")
     let ins = diffunit.tokenize("a\r\n", "a\r\nb\r\n", DiffLines)
     var ibuf: [u8] = []
-    diffrender.side_by_side_into(ibuf, ins, diffscript.diff(ins, diffscript.minimal_options()),
+    diffrender.side_by_side_into(var ibuf, ins, diffscript.diff(ins, diffscript.minimal_options()),
                                  diffrender.column_options(4, one))
     test.assert(str.index(bytes.byte_list_to_str(ibuf), "a      a\n     > b\n") != None)
 
 @test
 fn test_the_stat_line_scales_its_bar() [io]
     var buf: [u8] = []
-    diffrender.stat_line_into(buf, "big", 1, 200)
+    diffrender.stat_line_into(var buf, "big", 1, 200)
     let text = bytes.byte_list_to_str(buf)
 
     test.case("the counts are the real ones and the bar is at most sixty wide")
@@ -297,7 +297,7 @@ fn test_the_stat_line_scales_its_bar() [io]
 
     test.case("a count of zero is left out of the summary")
     var only: [u8] = []
-    diffrender.stat_line_into(only, "x", 0, 2)
+    diffrender.stat_line_into(var only, "x", 0, 2)
     test.assert(str.index(bytes.byte_list_to_str(only), " 1 file changed, 2 insertions(+)\n") != None)
 
 @test
@@ -367,16 +367,16 @@ fn test_parsing_keeps_stamps_sections_markers_and_blank_context() [io]
     test.case("the reject file writes the section, the context and the markers back")
     var buf: [u8] = []
     let bad = diffpatch.apply("q\n", fp, diffpatch.strict_apply_options())
-    diffpatch.reject_file_into(buf, p, fp, bad.rejects)
+    diffpatch.reject_file_into(var buf, p, fp, bad.rejects)
     let rej = bytes.byte_list_to_str(buf)
     test.assert(str.index(rej, "--- a/f\t2026-01-01\n") != None)
     test.assert(str.index(rej, "@@ -1,3 +1,3 @@ fn main\n x\n \n-y\n\\ No newline at end of file\n") != None)
 
     test.case("no rejects write nothing, and a reject index out of range is skipped")
     var none: [u8] = []
-    diffpatch.reject_file_into(none, p, fp, [])
+    diffpatch.reject_file_into(var none, p, fp, [])
     test.assert(list.len(none) == 0)
-    diffpatch.reject_file_into(none, p, fp, [DiffReject { hunk: 9, reason: DiffRejectNoMatch }])
+    diffpatch.reject_file_into(var none, p, fp, [DiffReject { hunk: 9, reason: DiffRejectNoMatch }])
     test.assert(bytes.byte_list_to_str(none) == "--- a/f\t2026-01-01\n+++ b/f\t2026-01-02\n")
 
     test.case("a marker as the first body line qualifies nothing")
@@ -530,14 +530,14 @@ fn test_the_branches_of_the_rarer_shapes() [io]
     let s = diffscript.diff(input, diffscript.minimal_options())
     let plain = DiffColumnOptions { context: 3, width: 2, gutter: "::", cluster_width: one, wrap: false }
     var buf: [u8] = []
-    diffrender.side_by_side_into(buf, input, s, plain)
+    diffrender.side_by_side_into(var buf, input, s, plain)
     test.assert(str.contains(bytes.byte_list_to_str(buf), "a ::b\n"))
 
     test.case("a right column that wraps past the left one")
     let long = diffunit.tokenize("a\n", "bbbbbbbbbb\n", DiffLines)
     let wrap = DiffColumnOptions { context: 3, width: 4, gutter: " | ", cluster_width: one, wrap: true }
     var wbuf: [u8] = []
-    diffrender.side_by_side_into(wbuf, long, diffscript.diff(long, diffscript.minimal_options()), wrap)
+    diffrender.side_by_side_into(var wbuf, long, diffscript.diff(long, diffscript.minimal_options()), wrap)
     test.assert(str.contains(bytes.byte_list_to_str(wbuf), "a    | bbbb\n       bbbb\n       bb\n"))
 
     test.case("a negative context is no context")

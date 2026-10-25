@@ -182,7 +182,7 @@ pub fn diff(input: diffunit.DiffInput, o: DiffOptions) -> DiffScript []
 // ```
 pub fn diff_ids(a: [Int], b: [Int], o: DiffOptions) -> DiffScript []
     var bud = Budget { max: o.max_steps, used: 0, out: false }
-    let blocks = matched_blocks(a, b, o, bud)
+    let blocks = matched_blocks(a, b, o, var bud)
     DiffScript { ops: ops_of(blocks, list.len(a), list.len(b)), algo: o.algo,
                  minimal: not bud.out, steps: bud.used }
 
@@ -389,7 +389,7 @@ pub fn refine(input: diffunit.DiffInput, op: DiffOp, finer: diffunit.DiffUnit,
 pub fn common_subsequence(a: [Int], b: [Int], o: DiffOptions) -> [(Int, Int)] []
     var bud = Budget { max: o.max_steps, used: 0, out: false }
     var out: [(Int, Int)] = []
-    for blk in matched_blocks(a, b, o, bud)
+    for blk in matched_blocks(a, b, o, var bud)
         for k in 0..blk.2
             list.push(out, (blk.0 + k, blk.1 + k))
     out
@@ -436,7 +436,7 @@ fn matched_blocks(a: [Int], b: [Int], o: DiffOptions, var bud: Budget) -> [(Int,
             break
         let r = work[next]
         next = next + 1
-        walk_region(a, b, r, o, bud, blocks, work)
+        walk_region(a, b, r, o, var bud, var blocks, var work)
     list.sort(blocks)
     joined(blocks)
 
@@ -469,19 +469,19 @@ fn walk_region(a: [Int], b: [Int], r: (Int, Int, Int, Int, Int), o: DiffOptions,
     if as0 >= ae or bs >= be
         return
     if r.4 == mode_patience()
-        if not patience_split(a, b, as0, ae, bs, be, blocks, work)
-            myers_or_coarse(a, b, as0, ae, bs, be, bud, blocks)
+        if not patience_split(a, b, as0, ae, bs, be, var blocks, var work)
+            myers_or_coarse(a, b, as0, ae, bs, be, var bud, var blocks)
     elif r.4 == mode_histogram()
-        if not histogram_split(a, b, as0, ae, bs, be, o.max_chain, blocks, work)
-            myers_or_coarse(a, b, as0, ae, bs, be, bud, blocks)
-    elif not myers(a, b, as0, ae, bs, be, bud, blocks)
+        if not histogram_split(a, b, as0, ae, bs, be, o.max_chain, var blocks, var work)
+            myers_or_coarse(a, b, as0, ae, bs, be, var bud, var blocks)
+    elif not myers(a, b, as0, ae, bs, be, var bud, var blocks)
         list.push(work, (as0, ae, bs, be, mode_histogram()))
 
 // Myers on a region, and nothing matched in it when the budget is
 // spent: the region is then one replacement, which is correct.
 fn myers_or_coarse(a: [Int], b: [Int], as0: Int, ae: Int, bs: Int, be: Int, var bud: Budget,
                    var blocks: [(Int, Int, Int)])
-    let _ = myers(a, b, as0, ae, bs, be, bud, blocks)
+    let _ = myers(a, b, as0, ae, bs, be, var bud, var blocks)
 
 // Myers' greedy forward walk (Myers 1986, section 2) over the region,
 // keeping one row of furthest-reaching points per edit distance so the
@@ -502,7 +502,7 @@ fn myers(a: [Int], b: [Int], as0: Int, ae: Int, bs: Int, be: Int, var bud: Budge
     for d in 0..most + 1
         for i in 0..d + 1
             let k = 2 * i - d
-            if not spend(bud, 1)
+            if not spend(var bud, 1)
                 return false
             var x = 0
             if k == -d or k != d and v[off + k - 1] < v[off + k + 1]
@@ -516,7 +516,7 @@ fn myers(a: [Int], b: [Int], as0: Int, ae: Int, bs: Int, be: Int, var bud: Budge
                     break
                 x = x + 1
                 y = y + 1
-            if x > x0 and not spend(bud, x - x0)
+            if x > x0 and not spend(var bud, x - x0)
                 return false
             v[off + k] = x
             if x >= n and y >= m
@@ -699,12 +699,12 @@ fn ops_of(blocks: [(Int, Int, Int)], n: Int, m: Int) -> [DiffOp]
     var ai = 0
     var bi = 0
     for blk in blocks
-        push_gap(ops, ai, blk.0, bi, blk.1)
+        push_gap(var ops, ai, blk.0, bi, blk.1)
         list.push(ops, DiffEqual(DiffRange { start: blk.0, end: blk.0 + blk.2 },
                                  DiffRange { start: blk.1, end: blk.1 + blk.2 }))
         ai = blk.0 + blk.2
         bi = blk.1 + blk.2
-    push_gap(ops, ai, n, bi, m)
+    push_gap(var ops, ai, n, bi, m)
     ops
 
 fn push_gap(var ops: [DiffOp], a0: Int, a1: Int, b0: Int, b1: Int)

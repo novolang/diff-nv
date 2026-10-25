@@ -159,8 +159,8 @@ pub fn tokenize(a: Str, b: Str, unit: DiffUnit) -> DiffInput []
 // ```
 pub fn tokenize_with(a: Str, b: Str, unit: DiffUnit, policy: DiffTokenPolicy) -> DiffInput []
     var table: HashMap<Str, Int> = HashMap.new()
-    let ta = numbered(a, unit, policy, table)
-    let tb = numbered(b, unit, policy, table)
+    let ta = numbered(a, unit, policy, var table)
+    let tb = numbered(b, unit, policy, var table)
     DiffInput { a: ta, b: tb, unit: unit, policy: policy }
 
 // Tokenise three inputs against each other.  A three-way merge compares
@@ -176,9 +176,9 @@ pub fn tokenize_with(a: Str, b: Str, unit: DiffUnit, policy: DiffTokenPolicy) ->
 pub fn tokenize3(base: Str, ours: Str, theirs: Str, unit: DiffUnit,
                  policy: DiffTokenPolicy) -> (DiffTokens, DiffTokens, DiffTokens) []
     var table: HashMap<Str, Int> = HashMap.new()
-    let t0 = numbered(base, unit, policy, table)
-    let t1 = numbered(ours, unit, policy, table)
-    let t2 = numbered(theirs, unit, policy, table)
+    let t0 = numbered(base, unit, policy, var table)
+    let t1 = numbered(ours, unit, policy, var table)
+    let t2 = numbered(theirs, unit, policy, var table)
     (t0, t1, t2)
 
 // How many tokens `t` holds.
@@ -325,7 +325,7 @@ pub fn line_of_byte(t: DiffTokens, at: Int) -> Int []
 // ```
 pub fn tokenize_one(text: Str, unit: DiffUnit, policy: DiffTokenPolicy) -> DiffTokens []
     var table: HashMap<Str, Int> = HashMap.new()
-    numbered(text, unit, policy, table)
+    numbered(text, unit, policy, var table)
 
 // Number two separately tokenised inputs from one id table, so they can
 // be diffed.  Answers the same tokens with new ids; the spans and the
@@ -342,8 +342,8 @@ pub fn tokenize_one(text: Str, unit: DiffUnit, policy: DiffTokenPolicy) -> DiffT
 // ```
 pub fn intern_pair(a: DiffTokens, b: DiffTokens) -> DiffInput []
     var table: HashMap<Str, Int> = HashMap.new()
-    let na = renumbered(a, a.unit, a.policy, table)
-    let nb = renumbered(b, a.unit, a.policy, table)
+    let na = renumbered(a, a.unit, a.policy, var table)
+    let nb = renumbered(b, a.unit, a.policy, var table)
     DiffInput { a: na, b: nb, unit: a.unit, policy: a.policy }
 
 // The first grapheme-cluster boundary at or after `at`, as unicode-nv's
@@ -467,12 +467,12 @@ fn numbered(text: Str, unit: DiffUnit, policy: DiffTokenPolicy,
     let spans = cut(text, unit)
     var ids: [Int] = []
     for s in spans
-        list.push(ids, id_of(token_key(text, s, unit, policy), table))
+        list.push(ids, id_of(token_key(text, s, unit, policy), var table))
     DiffTokens { text: text, spans: spans, ids: ids, unit: unit, policy: policy }
 
 fn renumbered(t: DiffTokens, unit: DiffUnit, policy: DiffTokenPolicy,
               var table: HashMap<Str, Int>) -> DiffTokens
     var ids: [Int] = []
     for s in t.spans
-        list.push(ids, id_of(token_key(t.text, s, unit, policy), table))
+        list.push(ids, id_of(token_key(t.text, s, unit, policy), var table))
     DiffTokens { text: t.text, spans: t.spans, ids: ids, unit: unit, policy: policy }

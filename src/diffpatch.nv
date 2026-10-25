@@ -246,7 +246,7 @@ pub fn parse_unified(text: Str) -> Result<DiffPatch, DiffPatchError> []
         for _ in 0..n
             if cur.at >= n or not str.starts_with(line_str(text, ls[cur.at]), "@@")
                 break
-            list.push(hunks, parse_hunk(text, ls, cur)!)
+            list.push(hunks, parse_hunk(text, ls, var cur)!)
         i = cur.at
         list.push(files, DiffFilePatch { a_path: a.0, b_path: b.0, a_stamp: a.1, b_stamp: b.1,
                                          hunks: hunks, source: text })
@@ -478,23 +478,23 @@ pub fn script_of(fp: DiffFilePatch) -> diffscript.DiffScript []
 pub fn patch_of(input: diffunit.DiffInput, s: diffscript.DiffScript, a_path: Str, b_path: Str,
                 context: Int) -> DiffFilePatch []
     var w = SourceWriter { parts: [], at: 0 }
-    write_text(w, "--- " + a_path + "\n+++ " + b_path + "\n")
+    write_text(var w, "--- " + a_path + "\n+++ " + b_path + "\n")
     var hunks: [DiffPatchHunk] = []
     for h in diffscript.hunks(s, context)
         let la = diffunit.range_len(h.a)
         let lb = diffunit.range_len(h.b)
         let header = "@@ -" + header_range((if la == 0 then h.a.start else h.a.start + 1), la)
                      + " +" + header_range((if lb == 0 then h.b.start else h.b.start + 1), lb) + " @@\n"
-        write_text(w, header)
+        write_text(var w, header)
         var lines: [DiffPatchLine] = []
         for op in h.ops
             match op
-                DiffEqual(a, _)   => write_lines(w, lines, " ", DiffPatchContext, input.a, a)
-                DiffDelete(a, _)  => write_lines(w, lines, "-", DiffPatchRemoved, input.a, a)
-                DiffInsert(_, b)  => write_lines(w, lines, "+", DiffPatchAdded, input.b, b)
+                DiffEqual(a, _)   => write_lines(var w, var lines, " ", DiffPatchContext, input.a, a)
+                DiffDelete(a, _)  => write_lines(var w, var lines, "-", DiffPatchRemoved, input.a, a)
+                DiffInsert(_, b)  => write_lines(var w, var lines, "+", DiffPatchAdded, input.b, b)
                 DiffReplace(a, b) =>
-                    write_lines(w, lines, "-", DiffPatchRemoved, input.a, a)
-                    write_lines(w, lines, "+", DiffPatchAdded, input.b, b)
+                    write_lines(var w, var lines, "-", DiffPatchRemoved, input.a, a)
+                    write_lines(var w, var lines, "+", DiffPatchAdded, input.b, b)
         list.push(hunks, DiffPatchHunk { a_start: (if la == 0 then h.a.start else h.a.start + 1),
                                          a_count: la,
                                          b_start: (if lb == 0 then h.b.start else h.b.start + 1),
@@ -709,9 +709,9 @@ fn hunk_sides(fp: DiffFilePatch, h: DiffPatchHunk, reverse: Bool) -> ([Str], [St
                 trail = 0
             DiffPatchNoNewline =>
                 if last_kind != DiffPatchAdded
-                    unterminate(old)
+                    unterminate(var old)
                 if last_kind != DiffPatchRemoved
-                    unterminate(new)
+                    unterminate(var new)
         if l.kind != DiffPatchNoNewline
             last_kind = l.kind
     if in_lead
@@ -836,8 +836,8 @@ fn write_lines(var w: SourceWriter, var lines: [DiffPatchLine], mark: Str, kind:
         let start = w.at + 1
         list.push(lines, DiffPatchLine { kind: kind,
                                          text: DiffSpan { start: start, end: start + str.len(text) } })
-        write_text(w, mark + text + "\n")
+        write_text(var w, mark + text + "\n")
         if diffunit.token_unterminated(t, i)
             list.push(lines, DiffPatchLine { kind: DiffPatchNoNewline,
                                              text: DiffSpan { start: w.at, end: w.at } })
-            write_text(w, "\\ No newline at end of file\n")
+            write_text(var w, "\\ No newline at end of file\n")

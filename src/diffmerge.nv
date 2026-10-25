@@ -141,7 +141,7 @@ pub fn diff3_options(base: Str, ours: Str, theirs: Str) -> DiffMergeOptions []
 pub fn merge3(base: Str, ours: Str, theirs: Str, o: DiffMergeOptions) -> DiffMergeResult []
     let t = merge_tokens(base, ours, theirs, o)
     var w = MergeWriter { parts: [], at_line_start: true, conflicts: [], merged: 0 }
-    run_merge(w, t.0, t.1, t.2, o)
+    run_merge(var w, t.0, t.1, t.2, o)
     DiffMergeResult { text: str.join(w.parts, ""), conflicts: w.conflicts[:], merged: w.merged }
 
 // Merge, appending the output to the caller's buffer.  The conflicts
@@ -223,7 +223,7 @@ pub fn conflict_into(var out: [u8], c: DiffConflict, base: diffunit.DiffTokens,
                      ours: diffunit.DiffTokens, theirs: diffunit.DiffTokens,
                      o: DiffMergeOptions) -> [u8] []
     var w = MergeWriter { parts: [], at_line_start: true, conflicts: [], merged: 0 }
-    write_markers(w, c, base, ours, theirs, o)
+    write_markers(var w, c, base, ours, theirs, o)
     list.append(out, bytes.to_byte_list(bytes.from_str(str.join(w.parts, ""))))
     out
 
@@ -283,13 +283,13 @@ fn write(var w: MergeWriter, s: Str)
 
 fn write_range(var w: MergeWriter, t: diffunit.DiffTokens, r: diffunit.DiffRange)
     if not diffunit.range_empty(r)
-        write(w, diffunit.span_str(t, diffunit.range_span(t, r)))
+        write(var w, diffunit.span_str(t, diffunit.range_span(t, r)))
 
 // A marker line, begun on a fresh line.
 fn write_marker(var w: MergeWriter, line: Str)
     if not w.at_line_start
-        write(w, "\n")
-    write(w, line + "\n")
+        write(var w, "\n")
+    write(var w, line + "\n")
 
 fn marker(ch: Str, size: Int, label: Str) -> Str
     if label == ""
@@ -326,7 +326,7 @@ fn run_merge(var w: MergeWriter, base: diffunit.DiffTokens, ours: diffunit.DiffT
             i = i + 1
             j = j + 1
             k = k + 1
-        write_range(w, ours, DiffRange { start: j0, end: j })
+        write_range(var w, ours, DiffRange { start: j0, end: j })
         if i >= nb and j >= no and k >= nt
             break
         var i2 = i
@@ -342,7 +342,7 @@ fn run_merge(var w: MergeWriter, base: diffunit.DiffTokens, ours: diffunit.DiffT
             mb[i2]
         else
             nt
-        chunk(w, base, ours, theirs, DiffRange { start: i, end: i2 },
+        chunk(var w, base, ours, theirs, DiffRange { start: i, end: i2 },
               DiffRange { start: j, end: j2 }, DiffRange { start: k, end: k2 }, o)
         i = i2
         j = j2
@@ -366,27 +366,27 @@ fn chunk(var w: MergeWriter, base: diffunit.DiffTokens, ours: diffunit.DiffToken
     let ours_same = same(ours, ro, base, rb)
     let theirs_same = same(theirs, rt, base, rb)
     if ours_same
-        write_range(w, theirs, rt)
+        write_range(var w, theirs, rt)
         w.merged = w.merged + 1
         return
     if theirs_same or same(ours, ro, theirs, rt)
-        write_range(w, ours, ro)
+        write_range(var w, ours, ro)
         w.merged = w.merged + 1
         return
     var c = DiffConflict { base: rb, ours: ro, theirs: rt, resolved: o.favor != DiffFavorNone }
     match o.favor
         DiffFavorOurs   =>
-            write_range(w, ours, ro)
+            write_range(var w, ours, ro)
         DiffFavorTheirs =>
-            write_range(w, theirs, rt)
+            write_range(var w, theirs, rt)
         DiffFavorUnion  =>
-            write_range(w, ours, ro)
-            write_range(w, theirs, rt)
+            write_range(var w, ours, ro)
+            write_range(var w, theirs, rt)
         DiffFavorNone   =>
             if o.style == DiffMergeZealousDiff3
-                c = zealous(w, ours, theirs, c)
-            write_markers(w, c, base, ours, theirs, o)
-            write_range(w, ours, DiffRange { start: c.ours.end, end: ro.end })
+                c = zealous(var w, ours, theirs, c)
+            write_markers(var w, c, base, ours, theirs, o)
+            write_range(var w, ours, DiffRange { start: c.ours.end, end: ro.end })
     list.push(w.conflicts, c)
 
 // Write the tokens both sides of a conflict begin and end with outside
@@ -409,7 +409,7 @@ fn zealous(var w: MergeWriter, ours: diffunit.DiffTokens, theirs: diffunit.DiffT
         if ours.ids[c.ours.end - 1 - tail] != theirs.ids[c.theirs.end - 1 - tail]
             break
         tail = tail + 1
-    write_range(w, ours, DiffRange { start: c.ours.start, end: c.ours.start + head })
+    write_range(var w, ours, DiffRange { start: c.ours.start, end: c.ours.start + head })
     DiffConflict { base: c.base,
                    ours: DiffRange { start: c.ours.start + head, end: c.ours.end - tail },
                    theirs: DiffRange { start: c.theirs.start + head, end: c.theirs.end - tail },
@@ -418,14 +418,14 @@ fn zealous(var w: MergeWriter, ours: diffunit.DiffTokens, theirs: diffunit.DiffT
 fn write_markers(var w: MergeWriter, c: DiffConflict, base: diffunit.DiffTokens,
                  ours: diffunit.DiffTokens, theirs: diffunit.DiffTokens, o: DiffMergeOptions)
     let m = markers(o)
-    write_marker(w, m.0)
-    write_range(w, ours, c.ours)
+    write_marker(var w, m.0)
+    write_range(var w, ours, c.ours)
     if o.style != DiffMergeTwoSided
-        write_marker(w, m.1)
-        write_range(w, base, c.base)
-    write_marker(w, m.2)
-    write_range(w, theirs, c.theirs)
-    write_marker(w, m.3)
+        write_marker(var w, m.1)
+        write_range(var w, base, c.base)
+    write_marker(var w, m.2)
+    write_range(var w, theirs, c.theirs)
+    write_marker(var w, m.3)
 
 // Whether a conflict marker of `size` begins at `at`.
 fn marker_at(text: Str, at: Int, size: Int) -> Bool

@@ -192,7 +192,7 @@ fn test_the_buffer_form_and_the_single_conflict_renderer() [io]
 
     test.case("merge3_into appends to the caller's buffer and hands the conflicts back beside it")
     var seed: [u8] = [35]
-    let out = diffmerge.merge3_into(seed, base, ours, theirs, o)
+    let out = diffmerge.merge3_into(var seed, base, ours, theirs, o)
     let merged = out.0
     let conflicts = out.1
     test.assert(merged[0] == 35)
@@ -201,7 +201,7 @@ fn test_the_buffer_form_and_the_single_conflict_renderer() [io]
     test.case("conflict_into renders ONE conflict, for a caller writing its own resolution")
     let toks = diffmerge.merge_tokens(base, ours, theirs, o)
     var empty: [u8] = []
-    let one = diffmerge.conflict_into(empty, conflicts[0], toks.0, toks.1, toks.2, o)
+    let one = diffmerge.conflict_into(var empty, conflicts[0], toks.0, toks.1, toks.2, o)
     let text = bytes.byte_list_to_str(one)
     test.assert(str.index(text, "OURS") != None)
     test.assert(str.index(text, "THEIRS") != None)

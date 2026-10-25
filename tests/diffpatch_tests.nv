@@ -145,7 +145,7 @@ fn test_a_partial_application_answers_a_file_and_a_reject_list() [io]
 
             test.case("and the .rej file holds exactly the hunk that did not apply")
             var empty: [u8] = []
-            let rej = diffpatch.reject_file_into(empty, p, p.files[0], r.rejects)
+            let rej = diffpatch.reject_file_into(var empty, p, p.files[0], r.rejects)
             let text = bytes.byte_list_to_str(rej)
             test.assert(str.index(text, "five") != None)
             test.assert(str.index(text, "one") == None)
@@ -206,7 +206,7 @@ fn test_a_script_round_trips_through_a_patch_value() [io]
 
     test.case("apply_into appends to the caller's buffer instead of allocating a string")
     var seed: [u8] = [62]
-    let out = diffpatch.apply_into(seed, "one\ntwo\nthree\n", fp,
+    let out = diffpatch.apply_into(var seed, "one\ntwo\nthree\n", fp,
                                    diffpatch.strict_apply_options())
     test.assert(out.0[0] == 62)
     test.assert(list.len(out.1) == 0)

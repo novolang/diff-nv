@@ -129,7 +129,7 @@ fn test_the_buffer_form_appends_and_never_replaces() [io]
     var seed: [u8] = [104, 105]
 
     test.case("what was already in the buffer is still at the front")
-    let out = diffrender.unified_into(seed, input, s, diffrender.unified_options(0))
+    let out = diffrender.unified_into(var seed, input, s, diffrender.unified_options(0))
     test.assert(out[0] == 104)
     test.assert(out[1] == 105)
     test.assert(list.len(out) > 2)
@@ -148,14 +148,14 @@ fn test_side_by_side_measures_columns_with_the_callers_width_function() [io]
 
     test.case("and the layout uses it rather than counting bytes")
     var empty: [u8] = []
-    let out = diffrender.side_by_side_into(empty, input, s, o)
+    let out = diffrender.side_by_side_into(var empty, input, s, o)
     test.assert(list.len(out) > 0)
 
 @test
 fn test_the_stat_line_is_gits_wording() [io]
     test.case("one insertion and one deletion, in git's own words")
     var empty: [u8] = []
-    let out = diffrender.stat_line_into(empty, "a.txt", 1, 1)
+    let out = diffrender.stat_line_into(var empty, "a.txt", 1, 1)
     let text = bytes.byte_list_to_str(out)
     test.assert(str.index(text, "1 insertion(+)") != None)
     test.assert(str.index(text, "1 deletion(-)") != None)
@@ -187,12 +187,12 @@ fn test_the_header_can_be_written_without_the_body() [io]
 
     test.case("hunk_header_into writes the @@ line alone, for a caller rendering its own body")
     var empty: [u8] = []
-    let out = diffrender.hunk_header_into(empty, hs[0], "")
+    let out = diffrender.hunk_header_into(var empty, hs[0], "")
     let text = bytes.byte_list_to_str(out)
     test.assert(str.index(text, "@@ -1,3 +1,3 @@") != None)
 
     test.case("a section heading is written after the second @@, as diff -p does")
-    let out2 = diffrender.hunk_header_into(empty, hs[0], "fn main()")
+    let out2 = diffrender.hunk_header_into(var empty, hs[0], "fn main()")
     let text2 = bytes.byte_list_to_str(out2)
     test.assert(str.index(text2, "@@ fn main()") != None)
 

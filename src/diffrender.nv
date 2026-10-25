@@ -143,22 +143,22 @@ pub fn unified_into(var out: [u8], input: diffunit.DiffInput, s: diffscript.Diff
     if list.len(hs) == 0
         return out
     if o.labels.a_name != "" or o.labels.b_name != ""
-        put(out, "--- " + labelled(o.labels.a_name, o.labels.a_stamp) + "\n")
-        put(out, "+++ " + labelled(o.labels.b_name, o.labels.b_stamp) + "\n")
+        put(var out, "--- " + labelled(o.labels.a_name, o.labels.a_stamp) + "\n")
+        put(var out, "+++ " + labelled(o.labels.b_name, o.labels.b_stamp) + "\n")
     for i in 0..list.len(hs)
         let section = if i < list.len(o.sections)
             o.sections[i]
         else
             ""
-        hunk_header_into(out, hs[i], section)
+        hunk_header_into(var out, hs[i], section)
         for op in hs[i].ops
             match op
-                DiffEqual(a, _)   => emit(out, " ", input.a, a, o.no_newline_marker)
-                DiffDelete(a, _)  => emit(out, "-", input.a, a, o.no_newline_marker)
-                DiffInsert(_, b)  => emit(out, "+", input.b, b, o.no_newline_marker)
+                DiffEqual(a, _)   => emit(var out, " ", input.a, a, o.no_newline_marker)
+                DiffDelete(a, _)  => emit(var out, "-", input.a, a, o.no_newline_marker)
+                DiffInsert(_, b)  => emit(var out, "+", input.b, b, o.no_newline_marker)
                 DiffReplace(a, b) =>
-                    emit(out, "-", input.a, a, o.no_newline_marker)
-                    emit(out, "+", input.b, b, o.no_newline_marker)
+                    emit(var out, "-", input.a, a, o.no_newline_marker)
+                    emit(var out, "+", input.b, b, o.no_newline_marker)
     out
 
 // The same diff as a new `Str`.  `unified_into` is the call for a caller
@@ -175,7 +175,7 @@ pub fn unified_into(var out: [u8], input: diffunit.DiffInput, s: diffscript.Diff
 // ```
 pub fn unified(input: diffunit.DiffInput, s: diffscript.DiffScript, o: DiffUnifiedOptions) -> Str []
     var buf: [u8] = []
-    unified_into(buf, input, s, o)
+    unified_into(var buf, input, s, o)
     bytes.byte_list_to_str(buf)
 
 // Write a unified diff to the caller's sink, charged what the sink
@@ -198,7 +198,7 @@ pub fn unified(input: diffunit.DiffInput, s: diffscript.DiffScript, o: DiffUnifi
 pub fn unified_to<W: Write[e]>(w: W, input: diffunit.DiffInput, s: diffscript.DiffScript,
                                o: DiffUnifiedOptions) -> ?IoError [e]
     var buf: [u8] = []
-    unified_into(buf, input, s, o)
+    unified_into(var buf, input, s, o)
     w.write_all(bytes.from_byte_list(buf))
 
 // Append one `@@ -l,s +l,s @@` header to `out`, with `section` after the
@@ -221,7 +221,7 @@ pub fn hunk_header_into(var out: [u8], h: diffscript.DiffHunk, section: Str) -> 
     var line = "@@ -" + range_text(h.a) + " +" + range_text(h.b) + " @@"
     if section != ""
         line = line + " " + section
-    put(out, line + "\n")
+    put(var out, line + "\n")
     out
 
 // The diff as rows a caller paints itself, hunk by hunk, with `context`
@@ -249,12 +249,12 @@ pub fn lines(input: diffunit.DiffInput, s: diffscript.DiffScript,
             match op
                 DiffEqual(a, b)   =>
                     for k in 0..diffunit.range_len(a)
-                        push_row(rows, input.a, DiffLineContext, a.start + k, b.start + k, hi)
-                DiffDelete(a, _)  => push_rows(rows, input.a, DiffLineRemoved, a, hi)
-                DiffInsert(_, b)  => push_rows(rows, input.b, DiffLineAdded, b, hi)
+                        push_row(var rows, input.a, DiffLineContext, a.start + k, b.start + k, hi)
+                DiffDelete(a, _)  => push_rows(var rows, input.a, DiffLineRemoved, a, hi)
+                DiffInsert(_, b)  => push_rows(var rows, input.b, DiffLineAdded, b, hi)
                 DiffReplace(a, b) =>
-                    push_rows(rows, input.a, DiffLineRemoved, a, hi)
-                    push_rows(rows, input.b, DiffLineAdded, b, hi)
+                    push_rows(var rows, input.a, DiffLineRemoved, a, hi)
+                    push_rows(var rows, input.b, DiffLineAdded, b, hi)
     rows
 
 // Side-by-side layout, `diff -y`'s: three lines of context, a ` | `
@@ -293,13 +293,13 @@ pub fn column_options(width: Int, cluster_width: fn(Str) -> Int) -> DiffColumnOp
 pub fn side_by_side_into(var out: [u8], input: diffunit.DiffInput, s: diffscript.DiffScript,
                          o: DiffColumnOptions) -> [u8] []
     for h in diffscript.hunks(s, o.context)
-        hunk_header_into(out, h, "")
+        hunk_header_into(var out, h, "")
         for op in h.ops
             match op
-                DiffEqual(a, b)   => pair_rows(out, input, a, b, " ", o)
-                DiffDelete(a, b)  => pair_rows(out, input, a, b, "<", o)
-                DiffInsert(a, b)  => pair_rows(out, input, a, b, ">", o)
-                DiffReplace(a, b) => pair_rows(out, input, a, b, "|", o)
+                DiffEqual(a, b)   => pair_rows(var out, input, a, b, " ", o)
+                DiffDelete(a, b)  => pair_rows(var out, input, a, b, "<", o)
+                DiffInsert(a, b)  => pair_rows(var out, input, a, b, ">", o)
+                DiffReplace(a, b) => pair_rows(var out, input, a, b, "|", o)
     out
 
 // Write a side-by-side diff to the caller's sink, charged what the sink
@@ -321,7 +321,7 @@ pub fn side_by_side_into(var out: [u8], input: diffunit.DiffInput, s: diffscript
 pub fn side_by_side_to<W: Write[e]>(w: W, input: diffunit.DiffInput, s: diffscript.DiffScript,
                                     o: DiffColumnOptions) -> ?IoError [e]
     var buf: [u8] = []
-    side_by_side_into(buf, input, s, o)
+    side_by_side_into(var buf, input, s, o)
     w.write_all(bytes.from_byte_list(buf))
 
 // Append git's `--stat` lines for one file: the name, the change count
@@ -343,14 +343,14 @@ pub fn stat_line_into(var out: [u8], name: Str, deleted: Int, inserted: Int) -> 
     if total > 60
         plus = at_least_one(inserted * 60 / total, inserted)
         minus = at_least_one(deleted * 60 / total, deleted)
-    put(out, " " + name + " | " + str.from_int(total) + " " + str.repeat("+", plus)
+    put(var out, " " + name + " | " + str.from_int(total) + " " + str.repeat("+", plus)
              + str.repeat("-", minus) + "\n")
     var summary = " 1 file changed"
     if inserted > 0
         summary = summary + ", " + counted(inserted, "insertion") + "(+)"
     if deleted > 0
         summary = summary + ", " + counted(deleted, "deletion") + "(-)"
-    put(out, summary + "\n")
+    put(var out, summary + "\n")
     out
 
 // Word-level marks inside one changed operation: the byte spans of the
@@ -421,11 +421,11 @@ fn range_text(r: diffunit.DiffRange) -> Str
 fn emit(var out: [u8], mark: Str, t: diffunit.DiffTokens, r: diffunit.DiffRange, marker: Bool)
     for i in r.start..r.end
         let text = diffunit.token_str(t, i)
-        put(out, mark + text)
+        put(var out, mark + text)
         if not str.ends_with(text, "\n")
-            put(out, "\n")
+            put(var out, "\n")
             if marker and diffunit.token_unterminated(t, i)
-                put(out, "\\ No newline at end of file\n")
+                put(var out, "\\ No newline at end of file\n")
 
 fn push_row(var rows: [DiffRenderLine], t: diffunit.DiffTokens, kind: DiffLineKind, a_index: Int,
             b_index: Int, hunk: Int)
@@ -453,9 +453,9 @@ fn push_rows(var rows: [DiffRenderLine], t: diffunit.DiffTokens, kind: DiffLineK
              r: diffunit.DiffRange, hunk: Int)
     for i in r.start..r.end
         if kind == DiffLineAdded
-            push_row(rows, t, kind, -1, i, hunk)
+            push_row(var rows, t, kind, -1, i, hunk)
         else
-            push_row(rows, t, kind, i, -1, hunk)
+            push_row(var rows, t, kind, i, -1, hunk)
 
 fn at_least_one(scaled: Int, raw: Int) -> Int
     if raw > 0 and scaled == 0
@@ -499,7 +499,7 @@ fn pair_rows(var out: [u8], input: diffunit.DiffInput, a: diffunit.DiffRange, b:
             m = ">"
         elif k >= lb
             m = "<"
-        side_row(out, left, right, m, o)
+        side_row(var out, left, right, m, o)
 
 // One logical row, cut or wrapped to the column width.
 fn side_row(var out: [u8], left: Str, right: Str, mark: Str, o: DiffColumnOptions)
@@ -528,7 +528,7 @@ fn side_row(var out: [u8], left: Str, right: Str, mark: Str, o: DiffColumnOption
         else
             blank
         let row = l.0 + str.repeat(" ", o.width - l.1) + g + r
-        put(out, str.trim_end(row) + "\n")
+        put(var out, str.trim_end(row) + "\n")
 
 // A column's text as the pieces it occupies, each with its width in
 // cells: one piece cut with `…` when the text is too wide, or several
