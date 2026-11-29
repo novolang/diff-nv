@@ -308,7 +308,7 @@ pub fn apply(text: Str, fp: DiffFilePatch, o: DiffApplyOptions) -> DiffApplyResu
             h.b_start
         else
             h.a_start
-        let start = diffscript.min_int(declared, max_line())
+        let start = math.min(declared, max_line())
         let count = if o.reverse
             h.b_count
         else
@@ -438,7 +438,7 @@ pub fn script_of(fp: DiffFilePatch) -> diffscript.DiffScript []
             h.b_start
         else
             h.b_start - 1
-        let gap = diffscript.min_int(ha - ai, hb - bi)
+        let gap = math.min(ha - ai, hb - bi)
         if gap > 0
             list.push(blocks, (ai, bi, gap))
         if ha > ai
@@ -742,8 +742,8 @@ fn place(work: [Str], sides: ([Str], [Str], Int, Int), pos: Int,
     let new = sides.1
     var prev = -1
     for f in 0..o.fuzz + 1
-        let dl = diffscript.min_int(f, sides.2)
-        let dt = diffscript.min_int(f, sides.3)
+        let dl = math.min(f, sides.2)
+        let dt = math.min(f, sides.3)
         if dl + dt == prev
             break
         prev = dl + dt
@@ -751,7 +751,7 @@ fn place(work: [Str], sides: ([Str], [Str], Int, Int), pos: Int,
         let new_f = new[dl:list.len(new) - dt]
         let found = search(work, old_f, pos + dl, o.max_offset, o.ignore_whitespace)
         if found.0 == 1
-            return (1, found.1, diffscript.max_int(dl, dt), old_f, new_f, pos + dl)
+            return (1, found.1, math.max(dl, dt), old_f, new_f, pos + dl)
         if found.0 == 2
             return (2, found.1, found.2, old_f, new_f, pos + dl)
     (0, 0, 0, [], [], pos)

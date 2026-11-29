@@ -5,6 +5,13 @@ All notable changes to diff-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.2 — 2026-11-29
+
+### Changed
+
+- The smaller and larger of two line counts in `diffscript` and `diffpatch` call `math.min` and `math.max`; the private `min_int` and `max_int` are gone. No signature or answer changed.
+- The toolchain floor is 0.26.3, the release that has these calls.
+
 ## 0.1.1 — 2026-10-25
 
 A call that passes a variable to a `var` parameter now writes the `var` marker, which the 0.21.1 compiler asks for (E2050).  The package needs Novo 0.21.1 or later.  No signature and no behaviour changed.

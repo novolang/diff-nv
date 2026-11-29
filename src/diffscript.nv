@@ -647,13 +647,13 @@ fn histogram_split(a: [Int], b: [Int], as0: Int, ae: Int, bs: Int, be: Int, max_
                         break
                     s_a = s_a - 1
                     s_b = s_b - 1
-                    rare = min_int(rare, count.get(a[s_a]) ?? 0)
+                    rare = math.min(rare, count.get(a[s_a]) ?? 0)
                 var e_a = i + 1
                 var e_b = j + 1
                 for _ in 0..ae - i
                     if e_a >= ae or e_b >= be or a[e_a] != b[e_b]
                         break
-                    rare = min_int(rare, count.get(a[e_a]) ?? 0)
+                    rare = math.min(rare, count.get(a[e_a]) ?? 0)
                     e_a = e_a + 1
                     e_b = e_b + 1
                 if rare < best_count or rare == best_count and e_a - s_a > best.1 - best.0
@@ -669,18 +669,6 @@ fn histogram_split(a: [Int], b: [Int], as0: Int, ae: Int, bs: Int, be: Int, max_
     list.push(work, (as0, best.0, bs, best.2, mode_histogram()))
     list.push(work, (best.1, ae, best.3, be, mode_histogram()))
     true
-
-fn min_int(x: Int, y: Int) -> Int
-    if x < y
-        x
-    else
-        y
-
-fn max_int(x: Int, y: Int) -> Int
-    if x > y
-        x
-    else
-        y
 
 // Sorted runs with neighbours that continue each other joined into one.
 fn joined(blocks: [(Int, Int, Int)]) -> [(Int, Int, Int)]
@@ -726,7 +714,7 @@ fn hunk_of(ops: [DiffOp], first: Int, last: Int, ctx: Int) -> DiffHunk
     if first > 0 and ctx > 0
         let pa = op_a(ops[first - 1])
         let pb = op_b(ops[first - 1])
-        let k = min_int(ctx, diffunit.range_len(pa))
+        let k = math.min(ctx, diffunit.range_len(pa))
         list.push(inner, DiffEqual(DiffRange { start: pa.end - k, end: pa.end },
                                    DiffRange { start: pb.end - k, end: pb.end }))
     for i in first..last + 1
@@ -734,7 +722,7 @@ fn hunk_of(ops: [DiffOp], first: Int, last: Int, ctx: Int) -> DiffHunk
     if last + 1 < list.len(ops) and ctx > 0
         let na = op_a(ops[last + 1])
         let nb = op_b(ops[last + 1])
-        let k = min_int(ctx, diffunit.range_len(na))
+        let k = math.min(ctx, diffunit.range_len(na))
         list.push(inner, DiffEqual(DiffRange { start: na.start, end: na.start + k },
                                    DiffRange { start: nb.start, end: nb.start + k }))
     let lo = inner[0]
