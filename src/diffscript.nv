@@ -587,16 +587,7 @@ fn increasing_run(cands: [(Int, Int)]) -> [(Int, Int)]
     var back: [Int] = []
     for i in 0..list.len(cands)
         let key = cands[i].1
-        var lo = 0
-        var hi = list.len(tops)
-        for _ in 0..list.len(cands)
-            if lo >= hi
-                break
-            let mid = (lo + hi) / 2
-            if cands[tops[mid]].1 < key
-                lo = mid + 1
-            else
-                hi = mid
+        let lo = list.lower_bound_by(tops, t => (if cands[t].1 < key then -1 else 0))
         list.push(back, (if lo > 0 then tops[lo - 1] else -1))
         if lo == list.len(tops)
             list.push(tops, i)

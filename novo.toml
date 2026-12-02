@@ -1,6 +1,6 @@
 [package]
 name        = "diff-nv"
-version     = "0.1.2"
+version     = "0.1.3"
 description = "Myers, patience and histogram diff over lines, words or grapheme clusters, answered as an edit script of typed operations over token indices with the byte spans kept beside them; unified and side-by-side rendering into a caller's buffer with `diff -u`'s own `@@` headers; unified-patch parsing and application with an offset, a fuzz and a reject list; and a three-way merge that answers its conflicts as values as well as markers."
 license     = "Apache-2.0"
 
@@ -24,7 +24,7 @@ category    = "text"
 tags        = ["diff", "myers", "patience", "histogram", "patch", "merge", "unified", "similar", "difflib", "sans-io"]
 repository  = "https://github.com/novolang/diff-nv"
 maintainers = ["novo-lang"]
-novo        = ">= 0.26.3"
+novo        = ">= 0.26.10"
 
 # A library: no `main`, so `novo pkg build` type-checks and
 # effect-checks every module under `src/` and writes no binary.
